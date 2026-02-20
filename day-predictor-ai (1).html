@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day Predictor AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8e0ec;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  .card {
+    background: #e8f5f0;
+    border-radius: 24px;
+    padding: 36px 32px 32px;
+    width: 360px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #3a3adc;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #cc4444;
+    background: #fce8e8;
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 12px;
+    margin: 0 auto 16px;
+    display: block;
+    width: fit-content;
+    margin: 0 auto 16px;
+  }
+
+  .question {
+    text-align: center;
+    font-size: 1rem;
+    color: #222;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .day-btn {
+    padding: 12px;
+    border: 1.5px solid #ccc;
+    border-radius: 10px;
+    background: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #222;
+  }
+
+  .day-btn:hover {
+    border-color: #3a3adc;
+    background: #f0f0ff;
+  }
+
+  .day-btn.selected {
+    border-color: #3a3adc;
+    border-width: 2px;
+    background: white;
+  }
+
+  .sunday-btn {
+    grid-column: 1 / -1;
+  }
+
+  .predict-btn {
+    width: 100%;
+    padding: 14px;
+    background: #3a3adc;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .predict-btn:hover { background: #2828b8; }
+  .predict-btn:disabled { background: #9999cc; cursor: not-allowed; }
+
+  .loading-area {
+    margin-top: 16px;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #ddd;
+    border-top-color: #3a3adc;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-style: italic;
+    color: #333;
+    display: none;
+  }
+
+  .result {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #222;
+  }
+
+  .checkmark {
+    width: 20px;
+    height: 20px;
+    background: #4caf50;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .wrong-x {
+    width: 20px;
+    height: 20px;
+    background: #f44336;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .iq-text {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #3a3adc;
+    text-align: center;
+  }
+
+  .error-text {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #cc4444;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Day Predictor AI</h1>
+  <span class="subtitle">Please kids stay away</span>
+  <p class="question">Tomorrow is which day?</p>
+
+  <div class="days-grid">
+    <button class="day-btn" data-day="Monday" onclick="selectDay(this)">Monday</button>
+    <button class="day-btn" data-day="Tuesday" onclick="selectDay(this)">Tuesday</button>
+    <button class="day-btn" data-day="Wednesday" onclick="selectDay(this)">Wednesday</button>
+    <button class="day-btn" data-day="Thursday" onclick="selectDay(this)">Thursday</button>
+    <button class="day-btn" data-day="Friday" onclick="selectDay(this)">Friday</button>
+    <button class="day-btn" data-day="Saturday" onclick="selectDay(this)">Saturday</button>
+    <button class="day-btn sunday-btn" data-day="Sunday" onclick="selectDay(this)">Sunday</button>
+  </div>
+
+  <button class="predict-btn" id="predictBtn" onclick="predict()">PREDICT</button>
+
+  <div class="loading-area" id="loadingArea">
+    <div class="spinner" id="spinner"></div>
+    <div class="loading-text" id="loadingText"></div>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+  const loadingMessages = [
+    "Calling to Stephen Hawking...",
+    "Hacking NASA For Data...",
+    "Consulting Elon Musk...",
+    "Running DNA Analysis...",
+    "Calculating with fingers...",
+    "Missed Call Received from Jaadu...",
+    "Finalizing prediction...",
+    "Checking quantum calendar...",
+    "Asking the Oracle...",
+    "Downloading tomorrow...",
+  ];
+
+  let selectedDay = null;
+  let msgInterval = null;
+
+  function getTomorrow() {
+    const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const today = new Date().getDay();
+    return days[(today + 1) % 7];
+  }
+
+  function selectDay(btn) {
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedDay = btn.getAttribute('data-day');
+
+    // Reset result
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('result').innerHTML = '';
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('loadingText').style.display = 'none';
+  }
+
+  function predict() {
+    if (!selectedDay) {
+      alert("Please select a day first!");
+      return;
+    }
+
+    const btn = document.getElementById('predictBtn');
+    btn.disabled = true;
+
+    const spinner = document.getElementById('spinner');
+    const loadingText = document.getElementById('loadingText');
+    const result = document.getElementById('result');
+
+    result.style.display = 'none';
+    result.innerHTML = '';
+    spinner.style.display = 'block';
+    loadingText.style.display = 'block';
+
+    // Shuffle and cycle messages
+    let msgs = [...loadingMessages].sort(() => Math.random() - 0.5);
+    let idx = 0;
+    loadingText.textContent = msgs[idx];
+
+    msgInterval = setInterval(() => {
+      idx = (idx + 1) % msgs.length;
+      loadingText.textContent = msgs[idx];
+    }, 1800);
+
+    // After ~10 seconds, show result
+    setTimeout(() => {
+      clearInterval(msgInterval);
+      spinner.style.display = 'none';
+      loadingText.style.display = 'none';
+
+      const tomorrow = getTomorrow();
+      const correct = selectedDay === tomorrow;
+
+      result.style.display = 'flex';
+
+      if (correct) {
+        result.innerHTML = `
+          <div class="result-check">
+            <div class="checkmark">✓</div>
+            <span>Yes, you are correct! Tomorrow is <strong>${tomorrow}</strong></span>
+          </div>
+          <div class="iq-text">Your IQ is higher than 99.9% of all humanity</div>
+        `;
+      } else {
+        result.innerHTML = `
+          <div class="result-check">
+            <div class="wrong-x">✗</div>
+            <span>Wrong! Tomorrow is actually <strong>${tomorrow}</strong></span>
+          </div>
+          <div class="error-text">Keep trying... maybe next time 😅</div>
+        `;
+      }
+
+      btn.disabled = false;
+    }, 10000);
+  }
+</script>
+</body>
+</html>
